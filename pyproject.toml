@@ -1,0 +1,33 @@
+[project]
+name = "zoople-backend"
+version = "0.1.0"
+description = "Zoople auction backend — Python/FastAPI service in front of Supabase"
+authors = [
+    { name = "sajith sj", email = "cortexlabsprivatelimited@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "asyncpg>=0.30",
+    "supabase>=2.9",
+    "pyjwt>=2.9",
+    "python-multipart>=0.0.12",
+    "pillow>=11.0",
+    "bcrypt>=5.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
