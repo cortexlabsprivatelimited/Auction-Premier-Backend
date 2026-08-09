@@ -10,6 +10,7 @@ class ClubConfigOut(CamelModel):
     league_name: str
     logo_url: str | None
     default_team_budget: int
+    max_players_per_team: int | None  # None = no limit
     configured: bool
     bid_increment_rules: list[BidIncrementRule]
     updated_at: str | None
@@ -19,6 +20,7 @@ class ClubConfigUpdate(CamelModel):
     league_name: str
     logo_url: str | None = None
     default_team_budget: int
+    max_players_per_team: int | None = None
     bid_increment_rules: list[BidIncrementRule]
 
 

@@ -3,7 +3,12 @@ from typing import Literal
 from app.schemas.common import CamelModel
 
 PlayerStatus = Literal["available", "sold", "unsold"]
-PlayerCategory = Literal["auction", "owner"]
+# 'owner', 'icon' and 'nonPlayingOwner' are all pre-tagged-to-a-team,
+# manually-presented, never-in-the-random-pool categories -- distinct so a
+# team can have any combination of them. 'nonPlayingOwner' is excluded from
+# every player-count/squad-size calculation (see club_config's
+# max_players_per_team) since they're not actually part of the playing squad.
+PlayerCategory = Literal["auction", "owner", "icon", "nonPlayingOwner"]
 
 
 class Player(CamelModel):

@@ -129,7 +129,7 @@ async def present(conn: asyncpg.Connection, user_id: str, player_id: str) -> Pla
         if player_row is None:
             raise not_found("Player not found.")
 
-        mode: AuctionMode = "owner" if player_row["category"] == "owner" else "bidding"
+        mode: AuctionMode = "owner" if player_row["category"] in ("owner", "icon", "nonPlayingOwner") else "bidding"
         await _upsert_auction_state(conn, user_id, player_row["id"], mode)
 
         if mode == "bidding":
@@ -190,6 +190,24 @@ async def _finalize(conn: asyncpg.Connection, user_id: str, team_id: str, price:
         )
         if team_row is None:
             raise not_found("Team not found.")
+
+        player_category = await conn.fetchval(
+            "SELECT category FROM players WHERE id = $1 AND user_id = $2", player_id, user_id
+        )
+        # Non-playing owners don't occupy a squad slot -- exempt from the cap.
+        if player_category != "nonPlayingOwner":
+            max_players = await conn.fetchval(
+                "SELECT max_players_per_team FROM club_config WHERE user_id = $1", user_id
+            )
+            if max_players is not None:
+                squad_size = await conn.fetchval(
+                    "SELECT count(*) FROM players WHERE team_id = $1 AND user_id = $2 "
+                    "AND status = 'sold' AND category != 'nonPlayingOwner'",
+                    team_id,
+                    user_id,
+                )
+                if squad_size >= max_players:
+                    raise validation_error(f"{team_row['name']} already has the maximum of {max_players} players.")
 
         if price > 0:
             remaining = team_row["total_points"] - team_row["spent_points"]
